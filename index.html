@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story TV metric tree · Jai Wadhwa</title>
+<meta name="description" content="A North Star and input-metric tree for Story TV, with formulas and the events to log for each metric.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Direction: an analyst's working document. Ink on white, one red for the paywall, the tree drawn as a tree. */
+:root{
+  --paper:#ffffff; --ink:#16151a; --ink-2:#4a4852; --rule:#d9d7de; --lock:#c2341f;
+  --sans:"Instrument Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+main{max-width:46rem;margin:0 auto;padding:3.5rem max(1.25rem,env(safe-area-inset-right)) 4rem max(1.25rem,env(safe-area-inset-left))}
+h1,h2{font-weight:600;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2.1rem;letter-spacing:-.015em}
+h2{font-size:1.25rem;margin-top:3rem;padding-top:1.25rem;border-top:1px solid var(--ink)}
+p{margin:.75rem 0 0}
+.meta{color:var(--ink-2);font-size:.9rem;margin-top:.5rem}
+code,.fx{font-family:var(--mono);font-size:.82rem}
+.fx{color:var(--ink)}
+.ev{font-family:var(--mono);font-size:.78rem;color:var(--ink-2)}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--lock);outline-offset:2px}
+
+/* The episode strip: the one detail only this subject has */
+.strip{display:inline-flex;gap:3px;vertical-align:-3px;margin:0 .15rem}
+.strip i{width:9px;height:16px;border:1.5px solid var(--ink);border-radius:2px;display:block}
+.strip i.on{background:var(--ink)}
+.strip i.lock{border-color:var(--lock);background:repeating-linear-gradient(135deg,var(--lock) 0 2px,transparent 2px 4px)}
+
+.nsm{margin-top:2rem}
+.nsm .name{font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
+.nsm .def{font-size:1.05rem;margin-top:.35rem}
+
+/* Tree drawn with connector lines */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree{margin-top:1.75rem}
+.tree ul{margin-left:.6rem;padding-left:1.4rem;border-left:1.5px solid var(--ink)}
+.tree li{position:relative;padding:.55rem 0 .55rem 0}
+.tree ul>li::before{content:"";position:absolute;left:-1.4rem;top:1.35rem;width:1.1rem;border-top:1.5px solid var(--ink)}
+.tree ul>li:last-child{border-left:0}
+.tree ul>li:last-child::after{content:"";position:absolute;left:calc(-1.4rem - 1.5px);top:1.35rem;bottom:0;width:4px;background:var(--paper)}
+.node b{font-weight:600}
+.node .fx{display:block;margin-top:.1rem;overflow-wrap:anywhere}
+.node .why{display:block;color:var(--ink-2);font-size:.92rem;margin-top:.15rem}
+.node .ev{display:block;margin-top:.15rem}
+.lvl1>.node>b{font-size:1.08rem}
+
+.eq{font-family:var(--mono);font-size:.9rem;line-height:1.9;margin-top:1rem;overflow-x:auto;white-space:nowrap;padding:.75rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.eq .r{color:var(--lock);font-weight:500}
+
+table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.9rem}
+.tablewrap{overflow-x:auto}
+th,td{text-align:left;padding:.45rem .9rem .45rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+td:first-child{font-family:var(--mono);font-size:.8rem;white-space:nowrap}
+
+ol.qs{padding-left:1.2rem;margin:1rem 0 0}
+ol.qs li{margin-top:.8rem}
+footer{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--ink-2);font-size:.85rem}
+@media (max-width:30rem){h1{font-size:1.7rem}.tree ul{margin-left:.3rem;padding-left:1rem}.tree ul>li::before{left:-1rem;width:.75rem}.tree ul>li:last-child::after{left:calc(-1rem - 1.5px)}}
+@media print{main{padding-top:0}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>A metric tree for Story TV</h1>
+<p class="meta">Jai Wadhwa · Senior Product Analyst application, Eloelo Group · November 2026</p>
+
+<p>Story TV sells the next episode. Someone samples a series, gets hooked, reaches a locked episode and pays with coins, a subscription or an ad. I'd measure the product by how many people get hooked each week, then split that into the inputs the product and content teams can move.</p>
+
+<div class="nsm">
+  <div class="name">North Star: Weekly Hooked Viewers</div>
+  <div class="def">People who finished five or more episodes of one series in the last seven days
+    <span class="strip" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+  </div>
+  <p><code>WHV = users where max<sub>series</sub>(episodes completed, 7 days) ≥ 5</code></p>
+  <p>I chose this over DAU or watch time because DAU counts people who swiped one trailer and left, and watch time rewards autoplay. Five episodes into one story is roughly where a viewer meets the paywall still wanting more, so this number should lead revenue. The threshold of five is a starting guess. I'd fix it from data at the episode count where next-week retention and paywall conversion stop climbing.</p>
+</div>
+
+<h2>The tree</h2>
+<p>Hooked viewers this week come from three places: new users who got hooked, last week's hooked viewers who stayed, and lapsed users who came back.</p>
+
+<ul class="tree">
+  <li class="lvl0"><div class="node"><b>Weekly Hooked Viewers</b><span class="fx">= new hooked + retained hooked + returning hooked</span></div>
+    <ul>
+      <li class="lvl1"><div class="node"><b>New hooked viewers</b><span class="fx">= installs × first-episode start rate × hook rate</span></div>
+        <ul>
+          <li><div class="node"><b>Installs by source</b><span class="why">Meta, Google, creator Reels, organic, referral. CAC is paid against hooked viewers, not installs.</span><span class="ev">app_install{source, campaign, creative_id}</span></div></li>
+          <li><div class="node"><b>First-episode start rate</b><span class="fx">= users with an episode_start on day 0 ÷ installs</span><span class="ev">app_open → episode_start</span></div></li>
+          <li><div class="node"><b>Hook rate</b><span class="fx">= users finishing ep 5 ÷ users starting ep 1, same series</span><span class="why">Read alongside watch minutes per DAU and the episode where most viewers drop.</span><span class="ev">episode_progress{pct} · episode_complete{series_id, ep_no}</span></div></li>
+        </ul>
+      </li>
+      <li class="lvl1"><div class="node"><b>Retained hooked viewers</b><span class="fx">= last week's hooked × carry-over rate</span></div>
+        <ul>
+          <li><div class="node"><b>D1, D7, D30 retention and DAU ÷ MAU</b><span class="fx">retention<sub>N</sub> = cohort users active on day N ÷ cohort size</span></div></li>
+          <li><div class="node"><b>Next-series start rate</b><span class="fx">= users starting a second series within 48 h of finishing or leaving the first</span><span class="why">This is where the feed earns its keep. A finished series with no next pick is the churn moment.</span><span class="ev">series_impression{rail, position} → episode_start</span></div></li>
+          <li><div class="node"><b>Weekly churn</b><span class="fx">= 1 − (hooked last week and active this week ÷ hooked last week)</span></div></li>
+        </ul>
+      </li>
+      <li class="lvl1"><div class="node"><b>Returning hooked viewers</b><span class="fx">= users inactive 14+ days × comeback rate × hook rate</span></div>
+        <ul>
+          <li><div class="node"><b>Comeback rate by channel</b><span class="why">New-episode pushes for a series the user already follows should beat generic pushes. Measure each.</span><span class="ev">push_open{template, series_id} → episode_start</span></div></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2>What a hooked viewer is worth</h2>
+<p>Revenue sits beside the tree, not inside it, so a paywall change that lifts revenue but cuts hooking shows up as a trade-off.</p>
+<div class="eq">weekly revenue = WHV × <span class="r">paywall reach</span> × unlock conversion × revenue per unlock</div>
+<ul class="tree">
+  <li><div class="node"><b>Paywall reach</b> <span class="strip" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="lock"></i></span><span class="fx">= hooked viewers who saw a locked episode ÷ WHV</span><span class="ev">paywall_view{ep_no, offer_id, coin_balance}</span></div></li>
+  <li><div class="node"><b>Unlock conversion, split by coins, subscription and ad</b><span class="fx">= unlocks ÷ paywall views</span><span class="ev">unlock_method_selected · purchase_completed · ad_unlock_completed</span></div></li>
+  <li><div class="node"><b>Revenue per unlock, ARPPU, renewals</b><span class="fx">ARPPU = net revenue ÷ paying users · renewal = renewed ÷ due</span><span class="ev">subscription_renewed · subscription_cancelled{reason}</span></div></li>
+</ul>
+<p><b>Guardrails</b> to watch whenever any of these moves: refunds and chargebacks, uninstalls within a day of hitting the paywall, rebuffering and playback errors, the share of unlocks paid by ads instead of coins, and the store rating.</p>
+
+<h2>Events to log</h2>
+<p>Twelve events cover every metric above. Each also carries user_id, session_id, app_version, language and platform.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Event</th><th>Key properties</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>app_install</td><td>source, campaign, creative_id</td><td>Installs, CAC</td></tr>
+    <tr><td>app_open</td><td>entry: push, organic, deep link</td><td>Retention, DAU ÷ MAU, comebacks</td></tr>
+    <tr><td>series_impression</td><td>series_id, rail, position</td><td>Next-series start</td></tr>
+    <tr><td>episode_start</td><td>series_id, ep_no, is_locked, source</td><td>First-episode start, hook rate</td></tr>
+    <tr><td>episode_progress</td><td>pct at 25, 50, 75; watch_seconds</td><td>Watch minutes, drop-off episode</td></tr>
+    <tr><td>episode_complete</td><td>series_id, ep_no</td><td>North Star, hook rate</td></tr>
+    <tr><td>paywall_view</td><td>ep_no, offer_id, coin_balance</td><td>Paywall reach</td></tr>
+    <tr><td>unlock_method_selected</td><td>coins, subscription or ad</td><td>Conversion by method</td></tr>
+    <tr><td>purchase_completed</td><td>sku, amount, is_first_purchase</td><td>ARPPU, payer conversion</td></tr>
+    <tr><td>ad_unlock_completed</td><td>ad_network, duration</td><td>Ad share of unlocks</td></tr>
+    <tr><td>subscription_renewed / _cancelled</td><td>plan, reason</td><td>Renewals</td></tr>
+    <tr><td>playback_error</td><td>error_code, network, rebuffer_ms</td><td>Guardrails</td></tr>
+  </tbody>
+</table></div>
+
+<h2>What I'd look at first</h2>
+<ol class="qs">
+  <li><b>Where the lock should start.</b> Plot unlock conversion against the episode where the lock begins, per series. My guess is it peaks just after the first big cliffhanger. Then A/B two lock positions with WHV and refunds as guardrails.</li>
+  <li><b>Which openings hook.</b> Rank series and languages by hook rate and by the episode where most people leave. That tells content which titles to commission more of and which first episodes to re-cut.</li>
+  <li><b>Whether ad unlocks eat coin revenue.</b> Compare 30-day revenue per user for cohorts offered ad unlocks against cohorts that weren't. If a holdout isn't possible, use a pre/post with matched weekdays, the method I used to measure a home-page redesign at Kuhoo.</li>
+</ol>
+
+<footer>
+  <p>I wrote this from public information and use no Story TV data. Public context: around 90 minutes of average daily watch time and a goal of 100 million users (<a href="https://india.entrepreneur.com/technology/indias-usd-300-mn-microdrama-market-is-just-taking-off">Entrepreneur India</a>, <a href="https://bestmediainfo.com/mediainfo/mediainfo-digital/story-tv-to-expand-micro-drama-portfolio-targets-100-million-users-by-2026-9888837">BestMediaInfo</a>).</p>
+  <p>Jai Wadhwa · <a href="mailto:jai.w8a@gmail.com">jai.w8a@gmail.com</a> · <a href="https://www.linkedin.com/in/jai-wadhwa-8a0b631ba">LinkedIn</a></p>
+</footer>
+</main>
+</body>
+</html>
